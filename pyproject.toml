@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qmimic"
+version = "1.0.0"
+description = "Humanoid motion tracking with model-free off-policy reinforcement learning, in JAX"
+readme = "README.md"
+urls = { Repository = "https://github.com/thomasbi1/qmimic" }
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Thomas Bi" }]
+dependencies = ["nablapo[jax,cuda,engine]==0.1.1", "warp-lang", "numpy>=2"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["src/qmimic/envs/xmimic/kin.py", "src/qmimic/envs/xmimic/rot.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+pycodestyle.max-line-length = 128
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

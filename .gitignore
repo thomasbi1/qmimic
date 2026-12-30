@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+data/
+runs/
+third_party/
+.pytest_cache/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+wandb/

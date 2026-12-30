@@ -1,0 +1,20 @@
+QMimic
+Copyright 2026 Thomas Bi
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+src/qmimic/envs/xmimic/ and assets/g1/meta.json (shortened) are taken from XMimic (https://github.com/nico-bohlinger/xmimic, commit
+8f7693f, MIT License), which ports them from BlinkMimic, InstantTrack and supermimic_vibed (MIT Licenses).
+src/qmimic/envs/simulator.py is adapted from XMimic's simulator. See THIRD_PARTY_LICENSES.
+
+src/qmimic/agent/ ports HE-FastSAC, which adapts holosoma (https://github.com/amazon-far/holosoma, Apache-2.0) and
+FlashSAC (https://github.com/Holiday-Robot/FlashSAC: reward normalization, noise repeat).
+
+src/qmimic/envs/legs.py follows the leg clearance cost of MimicNow (https://github.com/wangyenjen/MimicNow, Apache-2.0).
+
+Installed as dependencies and not distributed here: NablaEngine and NablaPO (https://github.com/sailab-ai, Apache-2.0), the
+Unitree G1 of MuJoCo Menagerie (BSD-3-Clause) and MuJoCo Warp (Apache-2.0).
+
+Data, downloaded by tools/prepare_data.py and not distributed here: BONES-SEED (Motion Data by Bones Studio,
+https://bones.studio/, BONES Motion Capture Dataset License Agreement) and the G1-retargeted LAFAN1 clips (LAFAN1 by Ubisoft
+La Forge, CC BY-NC-ND 4.0).
