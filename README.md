@@ -1,6 +1,6 @@
 # QMimic
 
-[**Project page**](https://thomasbi.me/qmimic/) · [**Report**](https://thomasbi.me/qmimic/qmimic.pdf) · [**Video**](https://thomasbi.me/qmimic/#video)
+[**Project page**](https://thomasbi.me/qmimic/) · [**arXiv**](https://arxiv.org/abs/2612.49114) · [**Video**](https://thomasbi.me/qmimic/#video)
 
 ![Seven simulated humanoid robots in a row, each doing a different motion: kicks, a backflip, dances](docs/robots.webp)
 
@@ -193,6 +193,21 @@ src/qmimic/
     legs.py             the cost for legs that come too close
     mirror.py           the mirror images of observations and actions
     xmimic/             kinematics, observations and rewards of XMimic
+```
+
+## Citation
+
+```bibtex
+@misc{bi2026qmimic,
+  title         = {{QMimic}: Simple and Fast Humanoid Motion Tracking
+                   with Model-Free Off-Policy Reinforcement Learning},
+  author        = {Bi, Thomas and Sferrazza, Carmelo and D'Andrea, Raffaello},
+  year          = {2026},
+  eprint        = {2612.49114},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.49114}
+}
 ```
 
 ## Credits
