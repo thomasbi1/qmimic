@@ -11,7 +11,7 @@ from qmimic.agent import networks
 from qmimic.agent.hefastsac import Batch, HEFastSAC, policy_action
 from qmimic.agent.normalizers import obs_norm_init
 from qmimic.agent.optimizers import adamw_init, adamw_step, muon_init, muon_step, orthogonalize
-from qmimic.config import V_MAX, WEIGHT_DECAY, Config, parse_config
+from qmimic.config import LR_DECAY_ITERATIONS, V_MAX, WEIGHT_DECAY, Config, parse_config
 from qmimic.envs.tracking import Box
 
 OBS, CRITIC_OBS, ACTIONS, N = 12, 9, 4, 72
@@ -116,7 +116,7 @@ def test_orthogonalize_brings_singular_values_near_one():
 
 def test_critic_learns_the_rewards(agent):
     """With returns that end after one step, the critic's loss comes down to the entropy of its targets."""
-    step = update(make_agent(dataclasses.replace(CFG, iterations=1_000)))
+    step = update(agent)
     state, samples = agent.init(jax.random.PRNGKey(0)), batch(0)
     samples = samples._replace(done=np.ones_like(samples.done), truncated=np.zeros_like(samples.done))
     losses = []
@@ -127,10 +127,11 @@ def test_critic_learns_the_rewards(agent):
     assert int(state.critic_opt["adamw"]["t"]) == 2 * int(state.actor_opt["adamw"]["t"]) == 60 * 8
 
 
-def test_learning_rates_fall_to_their_final_factor():
-    """With a final factor of 0, the last iteration changes neither network."""
+@pytest.mark.parametrize("iteration", (LR_DECAY_ITERATIONS, 2 * LR_DECAY_ITERATIONS))
+def test_learning_rates_fall_to_their_final_factor_and_stay_there(iteration):
+    """With a final factor of 0, the last iteration of the decay changes neither network, nor do later ones."""
     frozen = make_agent(dataclasses.replace(CFG, final_lr_factor=0.0))
-    state = frozen.init(jax.random.PRNGKey(0))._replace(iteration=jnp.asarray(99))
+    state = frozen.init(jax.random.PRNGKey(0))._replace(iteration=jnp.asarray(iteration - 1))
     new, _ = update(frozen)(state, batch(0), jax.random.PRNGKey(0))
     for a, b in zip(jax.tree.leaves((state.actor, state.critic)), jax.tree.leaves((new.actor, new.critic))):
         np.testing.assert_allclose(a, b, atol=1e-9)

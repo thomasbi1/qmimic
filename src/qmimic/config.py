@@ -15,6 +15,7 @@ ADAM_BETAS = (0.9, 0.95)
 MUON_MOMENTUM = 0.95
 ALPHA_INIT = 0.01  # entropy temperature of every group at the start
 ALPHA_WEIGHT_DECAY = 0.01
+LR_DECAY_ITERATIONS = 50_000  # length of the learning rates' cosine, whatever the length of the training
 
 # Distributional critic: two Q-networks, categorical values on [-V_MAX, V_MAX]
 NUM_Q = 2
@@ -39,8 +40,11 @@ class Config:
     log_dir: str = flag("runs/qmimic", "directory of the run: log, settings and checkpoints")
     data_dir: str = flag("data/bones_seed", "directory of the motions (tools/prepare_data.py)")
     seed: int = flag(0, "random seed")
-    iterations: int = flag(50_000, "training iterations; the learning-rate decay stretches over all of them")
-    max_minutes: float = flag(0.0, "stop after this many minutes of training (0: train all iterations)")
+    iterations: int = flag(
+        50_000, "training iterations; the learning rates do not depend on it, so a shorter training is the beginning of a "
+        "longer one"
+    )  # fmt: skip
+    max_minutes: float = flag(0.0, "stop after this many minutes from the start of the program (0: train all iterations)")
     save_every: int = flag(2_500, "iterations between checkpoints")
     test_every: int = flag(
         2_500, "iterations between self-tests, from which the sampler learns where the policy is weak"
@@ -91,7 +95,9 @@ class Config:
     actor_lr: float = flag(3e-4, "AdamW learning rate of the actor's other parameters")
     critic_lr: float = flag(3e-4, "AdamW learning rate of the critic's other parameters")
     alpha_lr: float = flag(3e-4, "AdamW learning rate of the entropy temperatures (not decayed)")
-    final_lr_factor: float = flag(0.1, "the actor's and critic's learning rates fall to this factor along a cosine")
+    final_lr_factor: float = flag(
+        0.1, "the actor's and critic's learning rates fall to this factor along a cosine over 50,000 iterations and stay there"
+    )
     tau: float = flag(0.05, "step size of the target critic towards the critic")
     policy_window: float = flag(
         0.077,

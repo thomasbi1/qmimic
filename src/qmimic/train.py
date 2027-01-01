@@ -9,7 +9,7 @@ An iteration is one step of all environments, followed by the gradient updates o
     write, read  store the step's observations and read those of the samples, in host memory
     update       the gradient updates
 
-Everything is compiled before the training clock starts. The settings are in config.py.
+The minutes count from the start of the program. The settings are in config.py.
 """
 
 from __future__ import annotations
@@ -196,14 +196,14 @@ def train(cfg: Config):
     print(
         f"{jax.devices()[0].device_kind} | {len(trainer.env.motions.clip_start)} motions | {cfg.num_envs} environments | "
         f"replay: {store.gigabytes:.1f} GB in host memory | "
-        f"setup: {seconds_since_process_start():.0f} s (not part of the training time)",
+        f"setup: {seconds_since_process_start():.0f} s",
         flush=True,
     )
 
     saver, saves = concurrent.futures.ThreadPoolExecutor(1), []
     gc.collect()
     gc.freeze()  # the garbage collector then no longer scans everything above, which would interrupt the training
-    start, paused, logged = time.time(), 0.0, 0.0
+    start, paused, logged = time.time() - seconds_since_process_start(), 0.0, seconds_since_process_start() / 60
 
     for _ in range(cfg.warmup_steps):
         state, new_rows, draw = collect(world, state)

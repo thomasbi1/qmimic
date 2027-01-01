@@ -19,30 +19,32 @@ parallel environments, a replay buffer of 32M transitions and wider networks. Ev
   <img src="docs/curves_light.svg" alt="Failed motions and normalized return of ten trainings over the minutes. The failed motions fall from about 60 after 5 minutes to 0 within 10 minutes; the return rises to 0.966.">
 </picture>
 
-*Self-tests of ten trainings with different seeds (thin) and their median, over the minutes on one RTX 5090 from the start of the
-program.*
+*Ten trainings with different seeds (thin lines) and their median, on one RTX 5090.*
 
-In the table, an independent evaluation scores the same ten trainings: each policy plays every motion once, from its first
-frame to its end. The simulator (MuJoCo Warp), the reward and the termination are those of
-[NablaPO](https://github.com/sailab-ai/NablaPO)'s evaluation of BONES-SEED. A motion fails when the height of the robot's root
-is more than 25 cm off the reference, or the vertical component of its upright axis more than 0.8. The return is normalized by
-its maximum.
+**The test:** the policy plays all 129,514 motions once in [NablaEngine](https://github.com/sailab-ai/NablaEngine), the simulator
+it is trained in. A motion fails if the robot is more than 25 cm too high or too low, or tilts too far (the vertical component of
+its upright axis is off by more than 0.8). A return of 1 would be perfect tracking.
 
-| Iterations | Minutes on one RTX 5090 | Seeds without a failed motion | Most failed motions of a seed | Return |
-|---|---|---|---|---|
-| 7,500 | 12.6 | 10 of 10 | 0 | 0.953 |
-| 10,000 | 16.5 | 8 of 10 | 1 | 0.956 |
-| 25,000 | 39.8 | 10 of 10 | 0 | 0.961 |
-| 50,000 | 78.5 | 9 of 10 | 2 | 0.964 |
+| Training time | Iterations | Failed motions | Return |
+|---|---|---|---|
+| 5 min | 2,500 | 58 | 0.904 |
+| **10 min** | 5,500 | **0** | 0.951 |
+| 13 min | 7,500 | 0 | 0.956 |
+| 40 min | 25,000 | 0 | 0.964 |
+| 78 min | 50,000 | 0 | 0.966 |
 
-- The minutes count from the start of the program: 1.3 minutes for loading the motions and for compilation with a filled
-  cache, then the training with its own self-tests. They do not contain this evaluation. The first start after the
-  installation takes up to three minutes longer. The training's log counts from the first iteration, so add 1.3 minutes to
-  compare it with the table.
-- In self-tests every 500 iterations (`--measure_every 500`), every training passes its first one without a failed motion within
-  10 minutes from the start of the program (after 8.0 to 9.8 minutes).
-- Later, single motions can fail again for a while. From 7,500 iterations on, no seed failed more than two motions in any of
-  these evaluations.
+*Median of the ten seeds.*
+
+**0 failures within 10 minutes** means that by then, each of the ten seeds has passed this test once without a single failed
+motion. Later, up to three motions can fail again now and then.
+
+**In a different simulator**, MuJoCo Warp instead of NablaEngine, the return is 0.003 lower. Eight of the ten seeds pass the test
+there within 10 minutes, and all ten within 12. Table 3 of the [report](https://arxiv.org/abs/2612.49114) has the numbers at fixed
+times, and [Evaluate](#evaluate) runs this test.
+
+**The times** include the startup, about 1.3 minutes. The very first run takes up to three minutes longer, because it has to
+compile everything. The training tests itself every 2,500 iterations, and this is included too. The extra tests for the curves
+(`--measure_every 500`, 22 seconds each) are not, since they are not used by the training.
 
 ## Install
 
@@ -87,33 +89,42 @@ The conversion takes about five minutes on 16 CPU cores and needs 32 GB of host 
 python -m qmimic.train --log_dir runs/qmimic
 ```
 
-The defaults are the published recipe. One line appears every 50 iterations, and the result of a self-test every 2,500:
+This is the full training from the report, 50,000 iterations. If you just want a policy that can do all motions, stop earlier:
+`--iterations 7500` takes 13 minutes.
+
+Every 2,500 iterations, the training tests itself on all motions, and then practices the ones it is bad at more often. This is part
+of the training, so its time counts.
+
+To see more exactly when it gets to 0 failed motions, add `--measure_every 500`. These extra tests only give you a finer curve of
+the failed motions and the return. The training does not use them, so their time does not count. All results are in
+`self_tests.csv`.
+
+The policy is saved every 2,500 iterations too. `--save_every 500` also keeps the ones in between.
+
+One line appears every 50 iterations, and one for every self-test:
 
 ```
-iteration   7500 |  11.17 min | 12.0 it/s | episodes: return 0.753 (deployed group 0.830), length 309, falls 1% | critic loss 2.547 | entropy -7.3
+iteration   7500 |  12.88 min | 12.1 it/s | episodes: return 0.755 (deployed group 0.834), length 301, falls 1% | critic loss 2.449 | entropy -7.2
 self-test at iteration 7500: 0 of 129514 motions failed, score 0.9555 (22 s)
 ```
 
 QMimic trains nine policies at once, one for each combination of three target entropies and three discount factors, all in
 the same networks. The one with the lowest entropy and a discount factor of 0.99 is the deployed one, which is saved and
-evaluated. The run directory contains the policy every 2,500 iterations (`checkpoint_<iteration>.npz`, 25 MB each), the log
-(`train.csv`), the self-tests (`self_tests.csv`) and all settings (`config.json`).
-
-In a self-test, the current policy plays all motions once in the training's simulator, and the training then starts more
-episodes where the policy was weak. This is part of the training, and its time counts. `--measure_every 500` adds self-tests
-that are only for the record: the training does not learn of their results, and its clock stops meanwhile.
+evaluated. The run directory contains the saved policies (`checkpoint_<iteration>.npz`, 25 MB each), the log (`train.csv`), the
+self-tests (`self_tests.csv`) and all settings (`config.json`).
 
 ## Evaluate
 
 ```bash
-python -m qmimic.evaluate runs/qmimic --iterations 7500 50000
+python -m qmimic.evaluate runs/qmimic --iterations 7500
 ```
 
-plays all motions with these checkpoints in the independent evaluation (without `--iterations`: with all of them) and prints
-the number of failed motions and the return. This takes about four minutes per checkpoint.
+tests the policy after 7,500 iterations in a simulator that it has never seen (MuJoCo Warp, with
+[NablaPO](https://github.com/sailab-ai/NablaPO)'s evaluation), and prints the failed motions and the return. You can list several
+checkpoints, or leave out `--iterations` to test all of them. Each one takes about four minutes.
 
-**To reproduce the table above**, run the training with `--seed` 0 to 9 and evaluate its checkpoints 7500, 10000, 25000 and
-50000. The GPU does not add numbers in a fixed order, so two trainings with the same seed are different trainings.
+**To reproduce the table above**, train with `--measure_every 500` and `--seed` 0 to 9, each with its own `--log_dir`. The numbers
+are in `self_tests.csv`. They will not match exactly, because GPUs do not compute the same thing twice, even with the same seed.
 
 ## A small data set to try things out
 
@@ -139,7 +150,7 @@ and a few constants. Those most likely to be of interest:
 
 | Flag | Default | |
 |---|---|---|
-| `--iterations` | 50000 | length of the training; the learning-rate decay stretches over it |
+| `--iterations` | 50000 | length of the training; it does not change the learning rates |
 | `--num_envs`, `--buffer_size` | 32768, 33554432 | fewer environments and a smaller buffer need less memory |
 | `--batch_size`, `--updates_per_iteration` | 8192, 8 | gradient updates |
 | `--actor_width`, `--critic_width`, `--hidden_layers` | 2048, 3072, 4 | sizes of the networks |
@@ -156,8 +167,8 @@ whatever is needed; `XLA_PYTHON_CLIENT_PREALLOCATE=false` turns this off.
 an offset from the reference pose, and a PD controller tracks the reference plus this offset.
 
 **Learner.** HE-FastSAC, with Muon for the hidden weight matrices, a quarter of the samples from the latest 64 steps, learning
-rates that decay along a cosine to 10 %, and the robot's left-right symmetry built into the networks. The deployed policy is
-an average of the actor over about the last thirteenth of the training so far.
+rates that decay along a cosine to 10 % over 50,000 iterations, and the robot's left-right symmetry built into the networks. The
+deployed policy is an average of the actor over about the last thirteenth of the training so far.
 
 **Critic.** The critic also sees what the actor does not: the noise-free state, the tracking errors, what is randomized, the
 reference 0.5, 1, 2 and 4 s ahead, and the time that is left in the motion. The end of a motion is not a fall: the return goes

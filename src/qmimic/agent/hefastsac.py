@@ -16,7 +16,16 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from ..config import ALPHA_INIT, ALPHA_WEIGHT_DECAY, MAX_GRAD_NORM, N_STEP, POLICY_DELAY, V_MAX, Config
+from ..config import (
+    ALPHA_INIT,
+    ALPHA_WEIGHT_DECAY,
+    LR_DECAY_ITERATIONS,
+    MAX_GRAD_NORM,
+    N_STEP,
+    POLICY_DELAY,
+    V_MAX,
+    Config,
+)
 from ..envs.tracking import Box
 from . import networks as nets
 from .normalizers import (
@@ -154,7 +163,7 @@ class HEFastSAC:
 
         groups = jax.random.randint(k_group, (num_updates, cfg.batch_size), 0, self.num_groups)
         scale = reward_scale(state.reward_norm, V_MAX)[self.gamma_of_group]
-        progress = jnp.clip(state.iteration / cfg.iterations, 0.0, 1.0)
+        progress = jnp.clip(state.iteration / LR_DECAY_ITERATIONS, 0.0, 1.0)
         lr_factor = 1.0 + 0.5 * (1.0 - jnp.cos(jnp.pi * progress)) * (cfg.final_lr_factor - 1.0)
 
         def updates(state, inputs):
