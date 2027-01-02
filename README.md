@@ -42,9 +42,10 @@ motion. Later, up to three motions can fail again now and then.
 there within 10 minutes, and all ten within 12. Table 3 of the [report](https://arxiv.org/abs/2612.49114) has the numbers at fixed
 times, and [Evaluate](#evaluate) runs this test.
 
-**The times** include the startup, about 1.3 minutes. The very first run takes up to three minutes longer, because it has to
-compile everything. The training tests itself every 2,500 iterations, and this is included too. The extra tests for the curves
-(`--measure_every 500`, 22 seconds each) are not, since they are not used by the training.
+**The times** include the startup, which was about 1.3 minutes for these trainings. It is about 35 seconds shorter now (see
+[Updates](#updates)). The very first run takes up to three minutes longer, because it has to compile everything. The training
+tests itself every 2,500 iterations, and this is included too. The extra tests for the curves (`--measure_every 500`, 22 seconds
+each) are not, since they are not used by the training.
 
 ## Install
 
@@ -205,6 +206,13 @@ src/qmimic/
     mirror.py           the mirror images of observations and actions
     xmimic/             kinematics, observations and rewards of XMimic
 ```
+
+## Updates
+
+- **2 January 2027:** The startup is about 35 seconds faster. The training itself is the same.
+- **1 January 2027:** The learning rates no longer depend on `--iterations`. The minutes in the log now include the startup (the
+  times in the report and in this README already did).
+- **30 December 2026:** First release, the version of the report (`v1.0`).
 
 ## Citation
 

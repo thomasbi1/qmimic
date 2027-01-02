@@ -140,7 +140,9 @@ def cut(start, length, names) -> Pieces:
     for i, (a, b) in enumerate(zip(start, start + length - 1)):
         count = max(int(np.ceil((b - a - OVERLAP) / (LONGEST_PIECE - OVERLAP))), 1)
         cuts = np.linspace(a, b - OVERLAP, count + 1).astype(np.int64) if count > 1 else np.asarray([a, b - OVERLAP])
-        first, last, motion = first + cuts[:-1].tolist(), last + (cuts[1:] + OVERLAP).tolist(), motion + [i] * count
+        first += cuts[:-1].tolist()
+        last += (cuts[1:] + OVERLAP).tolist()
+        motion += [i] * count
     first, last, motion = np.asarray(first), np.asarray(last), np.asarray(motion)
     index = {name: i for i, name in enumerate(names)}
     image = np.asarray(
