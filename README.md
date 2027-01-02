@@ -229,18 +229,27 @@ src/qmimic/
 }
 ```
 
-## Credits
+## Acknowledgements
 
-The learner is based on *[HE-FastSAC](https://thomasbi.me/hefastsac/): Heterogeneous Training Objectives for
-Massively Parallel Off-Policy Reinforcement Learning* (Bi, Sferrazza, D'Andrea, ICLR 2027), which builds on FastSAC in
-[holosoma](https://github.com/amazon-far/holosoma) and takes reward normalization and noise repeat from
-[FlashSAC](https://github.com/Holiday-Robot/FlashSAC). Observations, rewards and randomization come from
-[XMimic](https://github.com/nico-bohlinger/xmimic), which ports them from
-[BlinkMimic](https://github.com/fuyichen0725/blinkmimic) and [InstantTrack](https://github.com/Huy-Quang-Dao/instantTrack).
-The physics is [NablaEngine](https://github.com/sailab-ai/NablaEngine); the robot, the conversion of the motions and the
-evaluation are [NablaPO](https://github.com/sailab-ai/NablaPO)'s. The selection of 129,514 motions is SuperMimic's, as
-published by [MimicNow](https://github.com/wangyenjen/MimicNow). (NablaPO's own benchmark has 129,418 motions, which it
-selected by SuperMimic's rules; 129,373 of them are in both.)
+QMimic builds on the work of many others:
+
+- **Learner:** [HE-FastSAC](https://thomasbi.me/hefastsac/), our earlier method (Bi, Sferrazza, D'Andrea, ICLR 2027). It adds
+  heterogeneous training objectives to FastSAC: groups of environments learn with different entropies and discount factors, all in
+  the same networks. FastSAC is from [holosoma](https://github.com/amazon-far/holosoma), reward normalization and noise repeat are
+  from [FlashSAC](https://github.com/Holiday-Robot/FlashSAC), and the hidden layers are trained with
+  [Muon](https://kellerjordan.github.io/posts/muon/).
+- **Motion tracking:** Observations, rewards and randomization come from [XMimic](https://github.com/nico-bohlinger/xmimic), which
+  ports them from [BlinkMimic](https://github.com/fuyichen0725/blinkmimic) and
+  [InstantTrack](https://github.com/Huy-Quang-Dao/instantTrack). The cost for legs that come too close and the slippery floor
+  follow [MimicNow](https://github.com/wangyenjen/MimicNow).
+- **Simulation and evaluation:** The physics is [NablaEngine](https://github.com/sailab-ai/NablaEngine). The robot, the conversion
+  of the motions and the second evaluation are from [NablaPO](https://github.com/sailab-ai/NablaPO).
+- **Motions:** The 129,514 motions were selected by [SuperMimic](https://github.com/hybridrobotics/supermimic), and MimicNow
+  published the list. (NablaPO's list has 129,418, of which 129,373 are in both.)
+
+Other fast methods for the same task (not a complete list) are SuperMimic, MimicNow, XMimic, NablaPO and
+[BlinkMimic 2](https://github.com/jyl681/blinkmimic2). [FlashMimic](https://github.com/caozx1110/FlashMimic) is concurrent work with
+the same idea as QMimic: off-policy reinforcement learning without a world model.
 
 Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the
 BONES Motion Capture Dataset License Agreement. The LAFAN1 motions derive from Ubisoft La Forge's data set (CC BY-NC-ND 4.0).
